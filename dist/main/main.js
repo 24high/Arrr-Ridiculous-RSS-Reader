@@ -26,14 +26,18 @@ const deduplicateTitles_1 = require("./ai/deduplicateTitles");
 const translateArticle_1 = require("./ai/translateArticle");
 const db_2 = require("./db");
 const aiProviderFactory_1 = require("./ai/aiProviderFactory");
+const gate_1 = require("./licensing/gate");
 let mainWindow = null;
+let trialHint = null;
 let autoFetchInterval = null;
 let isAutoFetchRunning = false;
 function createWindow() {
     mainWindow = new electron_1.BrowserWindow({
         width: 1400,
         height: 900,
-        title: 'Arrr - Advanced Robot RSS Reader',
+        title: trialHint
+            ? `Arrr - Advanced Robot RSS Reader \u2014 ${trialHint}`
+            : 'Arrr - Advanced Robot RSS Reader',
         autoHideMenuBar: true,
         webPreferences: {
             preload: path_1.default.join(__dirname, 'preload.js'),
@@ -123,6 +127,18 @@ async function setupAutoFetch() {
     }, intervalMs);
 }
 electron_1.app.whenReady().then(async () => {
+    // Licensing first: before the database, the IPC handlers and any window.
+    const licensing = await (0, gate_1.handleLicensingFlags)(process.argv.slice(electron_1.app.isPackaged ? 1 : 2));
+    if (licensing.code !== null) {
+        electron_1.app.exit(licensing.code);
+        return;
+    }
+    const entitlement = await (0, gate_1.licensingGate)();
+    if (!entitlement.mayRun) {
+        electron_1.app.exit(1);
+        return;
+    }
+    trialHint = entitlement.hint;
     await (0, db_1.initDatabase)();
     (0, ipc_1.registerIpcHandlers)();
     createWindow();

@@ -160,6 +160,7 @@ src/
 │   ├── main.ts        # App entry, window, auto-fetch
 │   ├── preload.ts     # Context bridge
 │   ├── ipc.ts         # IPC handlers
+│   ├── licensing/     # Trial and licence check (vendored from LicenseKit)
 │   ├── db/            # SQLite database layer
 │   ├── ai/            # AI providers & features
 │   ├── feeds/         # RSS parsing, image extraction
@@ -179,8 +180,47 @@ src/
 
 - **All data stays local** – Articles, feeds, settings are stored in SQLite and JSON files on your machine
 - **API keys encrypted** – Stored using Electron's `safeStorage` (OS-level encryption: Keychain on macOS, DPAPI on Windows, libsecret on Linux)
-- **No telemetry** – The app never phones home
+- **No telemetry** – The app never phones home. The only outbound request it
+  makes on its own is the licence check against `licensing.decipher2k.com`,
+  which sends your licence key, your email address and a hashed machine
+  fingerprint — no raw hardware identifiers, and nothing about your feeds
 - **Local AI option** – Run entirely offline with the bundled llama.cpp model
+
+## 🔑 Licensing
+
+Arrr – Advanced Robot RSS Reader has a **7-day free trial**. It starts on first
+run — no registration, no account, no network connection needed. While it runs,
+the remaining days appear in the window title. When the trial ends, the program
+asks for a licence key and will not start without one.
+
+- **Buy a licence:** <https://decipher2k.com/Tools/informations/arrr-rss-reader/>
+- A key is issued to one email address and covers up to three machines.
+  Activate with the same address you bought it with — the key on its own is not
+  enough.
+- After activation the program runs offline. It revalidates in the background
+  and keeps working for weeks if the licence server cannot be reached, so a
+  connection problem never locks you out.
+
+The same operations are available from the command line:
+
+```bash
+rss-reader --activate <KEY> --email <ADDRESS>
+rss-reader --license-status
+rss-reader --deactivate          # release this machine's slot
+```
+
+On a machine with no internet access, add `--offline-challenge` to the activate
+command and it prints a code instead of contacting the server. Send that code
+to <info@bitgrund.de> and paste the response back with `--offline-activate
+<RESPONSE>`. The same flow sits behind the "Offline activation" link in the
+dialog.
+
+The trial record is signed with an HMAC and kept in two places, so deleting the
+configuration folder or winding the clock back does not grant a second trial.
+To be plain about it: this deters casual reuse. It is not copy protection.
+
+The code in `src/main/licensing` is vendored from LicenseKit — change it there
+and re-vendor, not here.
 
 ## 📄 License
 

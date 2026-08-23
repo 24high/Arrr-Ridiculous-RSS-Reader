@@ -1,16 +1,5 @@
-// Copyright 2026 Dennis Michael Heine
-//
-// Licensed under the Apache License, Version 2.0 (the "License");
-// you may not use this file except in compliance with the License.
-// You may obtain a copy of the License at
-//
-//     http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing, software
-// distributed under the License is distributed on an "AS IS" BASIS,
-// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-// See the License for the specific language governing permissions and
-// limitations under the License.
+// Copyright 2026 Dennis Michael Heine. All rights reserved.
+// Proprietary software. See LICENSE.md for the End User License Agreement.
 
 import { app, BrowserWindow, shell } from 'electron';
 import path from 'path';
@@ -22,8 +11,10 @@ import { deduplicateCategory } from './ai/deduplicateTitles';
 import { batchTranslateArticleList } from './ai/translateArticle';
 import { getFeeds, getCategories } from './db';
 import { disposeCurrentProvider, warmupProvider } from './ai/aiProviderFactory';
+import { handleLicensingFlags, licensingGate } from './licensing/gate';
 
 let mainWindow: BrowserWindow | null = null;
+let trialHint: string | null = null;
 let autoFetchInterval: NodeJS.Timeout | null = null;
 let isAutoFetchRunning = false;
 
@@ -31,7 +22,9 @@ function createWindow(): void {
   mainWindow = new BrowserWindow({
     width: 1400,
     height: 900,
-    title: 'Arrr - Advanced Robot RSS Reader',
+    title: trialHint
+      ? `Arrr - Advanced Robot RSS Reader \u2014 ${trialHint}`
+      : 'Arrr - Advanced Robot RSS Reader',
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -126,6 +119,20 @@ async function setupAutoFetch(): Promise<void> {
 }
 
 app.whenReady().then(async () => {
+  // Licensing first: before the database, the IPC handlers and any window.
+  const licensing = await handleLicensingFlags(process.argv.slice(app.isPackaged ? 1 : 2));
+  if (licensing.code !== null) {
+    app.exit(licensing.code);
+    return;
+  }
+
+  const entitlement = await licensingGate();
+  if (!entitlement.mayRun) {
+    app.exit(1);
+    return;
+  }
+  trialHint = entitlement.hint;
+
   await initDatabase();
   registerIpcHandlers();
   createWindow();
