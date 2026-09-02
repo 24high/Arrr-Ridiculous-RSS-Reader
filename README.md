@@ -181,7 +181,7 @@ src/
 - **All data stays local** – Articles, feeds, settings are stored in SQLite and JSON files on your machine
 - **API keys encrypted** – Stored using Electron's `safeStorage` (OS-level encryption: Keychain on macOS, DPAPI on Windows, libsecret on Linux)
 - **No telemetry** – The app never phones home. The only outbound request it
-  makes on its own is the licence check against `licensing.decipher2k.com`,
+  makes on its own is the licence check against `licensing.bitgrund.de`,
   which sends your licence key, your email address and a hashed machine
   fingerprint — no raw hardware identifiers, and nothing about your feeds
 - **Local AI option** – Run entirely offline with the bundled llama.cpp model
@@ -193,7 +193,7 @@ run — no registration, no account, no network connection needed. While it runs
 the remaining days appear in the window title. When the trial ends, the program
 asks for a licence key and will not start without one.
 
-- **Buy a licence:** <https://decipher2k.com/Tools/informations/arrr-rss-reader/>
+- **Buy a licence:** <https://bitgrund.de/tools/arrr-rss-reader.html>
 - A key is issued to one email address and covers up to three machines.
   Activate with the same address you bought it with — the key on its own is not
   enough.

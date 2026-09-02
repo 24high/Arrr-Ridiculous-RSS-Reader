@@ -13,13 +13,13 @@
 const PRODUCT_ID = 'arrr-rss-reader';
 const PRODUCT_NAME = 'Arrr – Advanced Robot RSS Reader';
 const PRODUCT_CODE = 3;
-const LICENSE_PUBLIC_KEY = '10f9d0f51605921787c6f5c979768548574c07f9a7e42732f106dfbdeebe6aac';
-const TOKEN_PUBLIC_KEY = 'f9f3c900eee474cbe9598400be4d85ed741ac75c6c44b151a5a25413416a6e00';
+const LICENSE_PUBLIC_KEY = 'b3404d9fbfbdae0dab28d99a1bffe1cd6fabb285017c8defa8b76f8ba132acc1';
+const TOKEN_PUBLIC_KEY = '6d107b885d36bece2db03bc68b84b26f0377d044af41e60265f655f946b9f7d1';
 // Per-product HMAC secret for the trial record. This ships inside the program
 // by design (see LicenseKit spec section 9): it deters casual trial resets, it
 // is not a secret in the cryptographic sense.
 const TRIAL_SECRET = 'd9a5749314dc030511a22762ea0bac18197dd523345a3777872cd499f5b16205';
-const SERVICE_URL = 'https://licensing.decipher2k.com';
+const SERVICE_URL = 'https://licensing.bitgrund.de';
 const PRODUCT_URL = 'https://decipher2k.com/Tools/informations/arrr-rss-reader/';
 const REPOSITORY_URL = 'https://github.com/24high/Arrr-Ridiculous-RSS-Reader';
 const SUPPORT_EMAIL = 'info@decipher2k.com';
